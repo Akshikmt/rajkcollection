@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Eye, ShoppingBag } from "lucide-react";
+import { Eye } from "lucide-react";
 import { Product } from "@/types";
 import { formatINR } from "@/data/products";
 import { useCart } from "@/context/CartContext";
@@ -11,7 +11,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const { openProductDetails, addToCart } = useCart();
+  const { openProductDetails } = useCart();
 
   return (
     <article className="reveal-card group flex flex-col overflow-hidden rounded-[6px] border border-[#22211E]/10 bg-white/75 transition duration-500 hover:-translate-y-1 hover:border-[#9A5337]/40 hover:shadow-[0_18px_40px_rgba(34,33,30,0.07)]">
@@ -30,7 +30,7 @@ export function ProductCard({ product }: ProductCardProps) {
           </span>
         )}
 
-        {/* Quick Actions on Hover */}
+        {/* Quick View on Hover */}
         <div className="absolute inset-x-3 bottom-3 flex translate-y-2 gap-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
           <button
             type="button"
@@ -38,15 +38,7 @@ export function ProductCard({ product }: ProductCardProps) {
             className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[3px] bg-[#FAF7F2]/95 px-3 py-2 text-[11px] font-medium text-[#22211E] shadow-md backdrop-blur-sm transition hover:bg-white"
           >
             <Eye className="h-3.5 w-3.5 text-[#9A5337]" />
-            <span>View</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => addToCart(product)}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[3px] bg-[#2D332B] px-3 py-2 text-[11px] font-medium text-[#FAF7F2] shadow-md transition hover:bg-[#1f241d]"
-          >
-            <ShoppingBag className="h-3.5 w-3.5 text-[#e4c48a]" />
-            <span>Add to Bag</span>
+            <span>View Details</span>
           </button>
         </div>
       </div>
@@ -94,10 +86,10 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
           <button
             type="button"
-            onClick={() => addToCart(product)}
+            onClick={() => openProductDetails(product)}
             className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#9A5337] transition hover:text-[#22211E]"
           >
-            + Bag
+            View Piece
           </button>
         </div>
       </div>

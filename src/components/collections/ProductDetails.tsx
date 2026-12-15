@@ -1,9 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, ShoppingBag, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { CollectionGarment, formatINR } from "@/data/collections";
-import { useCart } from "@/context/CartContext";
 
 interface ProductDetailsProps {
   product: CollectionGarment;
@@ -22,22 +21,13 @@ export function ProductDetails({
   onNext,
   onClose,
 }: ProductDetailsProps) {
-  const { addToCart } = useCart();
   const [selectedSize, setSelectedSize] = useState<string>(
     product.sizes[1] || product.sizes[0] || "M"
   );
-  const [addedFeedback, setAddedFeedback] = useState(false);
 
   useEffect(() => {
     setSelectedSize(product.sizes[1] || product.sizes[0] || "M");
-    setAddedFeedback(false);
   }, [product]);
-
-  const handleAdd = () => {
-    addToCart(product, selectedSize, 1);
-    setAddedFeedback(true);
-    window.setTimeout(() => setAddedFeedback(false), 1800);
-  };
 
   return (
     <div className="flex h-full flex-col justify-between py-2 sm:py-4">
@@ -152,26 +142,6 @@ export function ProductDetails({
             })}
           </div>
         </div>
-
-        {/* Primary Add to Cart CTA */}
-        <button
-          type="button"
-          data-testid="showcase-add-to-cart-btn"
-          onClick={handleAdd}
-          className="inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#22211E] px-6 py-3.5 text-xs font-medium uppercase tracking-[0.14em] text-[#FAF7F2] transition duration-200 hover:bg-[#9A5337]"
-        >
-          {addedFeedback ? (
-            <>
-              <Check className="h-4 w-4" />
-              <span>Added to Cart</span>
-            </>
-          ) : (
-            <>
-              <ShoppingBag className="h-4 w-4 text-[#e4c48a]" />
-              <span>Add to Cart</span>
-            </>
-          )}
-        </button>
       </div>
 
       {/* Bottom Prev / Next Stepper */}

@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Check, ShieldCheck, Sparkles, X } from "lucide-react";
+import { Check, ShieldCheck, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatINR } from "@/data/products";
 
 export function ProductDetails() {
-  const { selectedProduct, closeProductDetails, addToCart } = useCart();
+  const { selectedProduct, closeProductDetails } = useCart();
   const [selectedSize, setSelectedSize] = useState<string>("");
 
   useEffect(() => {
@@ -39,11 +39,17 @@ export function ProductDetails() {
           <X className="h-4 w-4" />
         </button>
 
-        <div className="relative aspect-[3/4] w-full bg-[#efe8dc] md:aspect-auto md:min-h-[540px]">
+        <div
+          className={`relative aspect-[3/4] w-full md:aspect-auto md:min-h-[480px] ${selectedProduct.image.endsWith(".png") ? "bg-[#F4EFE6] p-6" : "bg-[#efe8dc]"
+            }`}
+        >
           <img
             src={selectedProduct.image}
             alt={selectedProduct.name}
-            className="h-full w-full object-cover object-top"
+            className={`h-full w-full ${selectedProduct.image.endsWith(".png")
+              ? "object-contain"
+              : "object-cover object-top"
+              }`}
           />
           {selectedProduct.badge && (
             <span className="absolute left-5 top-5 rounded-[3px] bg-[#FAF7F2]/92 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-[#9A5337]">
@@ -111,11 +117,11 @@ export function ProductDetails() {
                       key={size}
                       type="button"
                       onClick={() => setSelectedSize(size)}
-                      className={`rounded-[3px] border px-4 py-2 text-xs font-medium transition ${
-                        active
-                          ? "border-[#2D332B] bg-[#2D332B] text-[#FAF7F2]"
-                          : "border-[#22211E]/20 bg-white text-[#22211E] hover:border-[#9A5337]"
-                      }`}
+                      aria-pressed={active}
+                      className={`rounded-[3px] border px-4 py-2 text-xs font-medium transition ${active
+                        ? "!border-[#2D332B] !bg-[#2D332B] !text-white"
+                        : "border-[#22211E]/20 bg-white text-[#22211E] hover:border-[#9A5337]"
+                        }`}
                     >
                       {size}
                     </button>
@@ -134,19 +140,8 @@ export function ProductDetails() {
             </ul>
           </div>
 
-          <div className="mt-6 border-t border-[#22211E]/10 pt-5">
-            <button
-              type="button"
-              onClick={() => {
-                addToCart(selectedProduct, selectedSize);
-                closeProductDetails();
-              }}
-              className="flex w-full items-center justify-center gap-2 rounded-[3px] bg-[#2D332B] py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-[#FAF7F2] transition hover:bg-[#1f241d]"
-            >
-              <Sparkles className="h-4 w-4 text-[#e4c48a]" />
-              <span>Add to Shopping Bag</span>
-            </button>
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-[#6B665E]">
+          <div className="mt-6 border-t border-[#22211E]/10 pt-4">
+            <p className="flex items-center justify-center gap-1.5 text-[11px] text-[#6B665E]">
               <ShieldCheck className="h-3.5 w-3.5 text-[#9A5337]" />
               <span>Silk Mark Certified · Complimentary Muslin Garment Wrap</span>
             </p>

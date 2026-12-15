@@ -3,10 +3,9 @@
 import React, { Component, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import gsap from "gsap";
-import { ArrowRight, ShoppingBag, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { IntroPhase } from "@/types";
 import { BrandReveal } from "./BrandReveal";
-import { useCart } from "@/context/CartContext";
 
 const FashionScene = dynamic(
   () => import("./FashionScene").then((m) => m.FashionScene),
@@ -54,8 +53,6 @@ class SceneErrorBoundary extends Component<
 }
 
 export function CinematicIntro({ forcePlay = false }: { forcePlay?: boolean }) {
-  const { totalItems, openCart } = useCart();
-
   const [dismissed, setDismissed] = useState(false);
   const [phase, setPhase] = useState<IntroPhase>("portal");
   const [useWebGL, setUseWebGL] = useState<boolean>(true);
@@ -250,16 +247,6 @@ export function CinematicIntro({ forcePlay = false }: { forcePlay?: boolean }) {
         </div>
 
         <div className="pointer-events-auto flex items-center gap-3">
-          <button
-            type="button"
-            onClick={openCart}
-            aria-label="Open shopping bag"
-            className="inline-flex items-center gap-2 rounded-full border border-[#22211E]/20 bg-[#FAF7F2]/85 px-3.5 py-2 text-xs font-medium text-[#22211E] shadow-sm backdrop-blur-md transition hover:bg-white"
-          >
-            <ShoppingBag className="h-3.5 w-3.5 text-[#9A5337]" />
-            <span>Bag ({totalItems})</span>
-          </button>
-
           <button
             type="button"
             onClick={handleSkip}

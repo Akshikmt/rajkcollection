@@ -16,19 +16,28 @@ import { PRODUCTS, TESTIMONIALS } from "@/data/products";
 import { WardrobeHero } from "@/components/hero/WardrobeHero";
 import { CollectionsSection } from "@/components/collections/CollectionsSection";
 import { Navbar } from "./Navbar";
-import { CollectionSection } from "./CollectionSection";
+import { NewArrivalsSection } from "./NewArrivalsSection";
 import { ProductDetails } from "./ProductDetails";
-import { CartDrawer } from "./CartDrawer";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function Homepage() {
   const pageRootRef = useRef<HTMLDivElement | null>(null);
 
-  const newArrivals = useMemo(
-    () => PRODUCTS.filter((p) => p.collectionTag === "New Arrivals"),
-    []
-  );
+  const newArrivals = useMemo(() => {
+    const preferredOrder = [
+      "rk-organza-02",
+      "rk-kurti-03",
+      "rk-festive-06",
+      "rk-banarasi-01",
+      "rk-anarkali-04",
+      "rk-kanjeevaram-05",
+      "rk-saree-07",
+    ];
+    return preferredOrder
+      .map((id) => PRODUCTS.find((p) => p.id === id))
+      .filter((p): p is (typeof PRODUCTS)[number] => Boolean(p));
+  }, []);
 
   // Smooth scroll-triggered animations across the catalog below the hero
   useEffect(() => {
@@ -70,15 +79,8 @@ export function Homepage() {
         {/* INTERACTIVE SHOWROOM RACK — COLLECTIONS */}
         <CollectionsSection />
 
-        {/* 2. NEW ARRIVALS */}
-        <CollectionSection
-          id="new-arrivals"
-          eyebrow="Just Unveiled"
-          title="New Arrivals"
-          description="Fresh from our master looms—luminous silk organzas, hand-embroidered Chanderi kurtis, and molten tissue drapes crafted for modern celebrations."
-          products={newArrivals}
-          tone="sand"
-        />
+        {/* 2. NEW ARRIVALS EDITORIAL SHOWCASE */}
+        <NewArrivalsSection products={newArrivals} />
 
         {/* 3. ABOUT RAJ K COLLECTION */}
         <section
@@ -237,7 +239,6 @@ export function Homepage() {
       </footer>
 
       <ProductDetails />
-      <CartDrawer />
     </div>
   );
 }
