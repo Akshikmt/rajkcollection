@@ -1,30 +1,51 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import React, { useEffect, useMemo } from "react";
+import dynamic from "next/dynamic";
 import {
-  Award,
+  ExternalLink,
   Instagram,
   Mail,
   MapPin,
   Phone,
   Quote,
-  Sparkles,
+  User,
 } from "lucide-react";
+
+const STORE_ADDRESS =
+  "538/1, LIC Colony, Vaishali Nagar, near Hotel Aaram, Ajmer, Rajasthan 305001";
+
+const STORE_MAPS_URL =
+  "https://maps.google.com/maps?rlz=1C1GCEB_enIN1117IN1117&sca_esv=28d45b7d740d736e&udm&fvr=1&pvq=Cg0vZy8xMWc2YmpfMnlwIgYKABACGAOJAY1ydpLVYITX&lqi=ChByYWogayBjb2xsZWN0aW9ukgEOY2xvdGhpbmdfc3RvcmWqAQDqASIKIAgKEhxDSUFCSWhEbjk4ZjN1dEQyM0JFcTdMOGlmbVNi&vet=10CAAQoqAOahcKEwigrYjdhOyYAxUAAAAAHQAAAAAQDQ..i&cs=0&um=1&ie=UTF-8&fb=1&gl=in&sa=X&ftid=0x396be7b1c19c0401:0xd78460d59276728d";
 import { PRODUCTS, TESTIMONIALS } from "@/data/products";
+import { resolveMediaUrl } from "@/lib/storage/mediaUrls";
+import { StorefrontHomepagePayload } from "@/lib/storefront/queries";
+import { useCart } from "@/context/CartContext";
 import { WardrobeHero } from "@/components/hero/WardrobeHero";
 import { CollectionsSection } from "@/components/collections/CollectionsSection";
 import { Navbar } from "./Navbar";
 import { NewArrivalsSection } from "./NewArrivalsSection";
-import { ProductDetails } from "./ProductDetails";
+import { PromoBannerCarousel } from "./PromoBannerCarousel";
 
-gsap.registerPlugin(ScrollTrigger);
+const ProductDetails = dynamic(
+  () => import("./ProductDetails").then((mod) => mod.ProductDetails),
+  { ssr: false }
+);
 
-export function Homepage() {
-  const pageRootRef = useRef<HTMLDivElement | null>(null);
+export function Homepage({
+  initialData,
+}: {
+  initialData?: StorefrontHomepagePayload;
+} = {}) {
+  const { setSearchableProducts } = useCart();
 
-  const newArrivals = useMemo(() => {
+  useEffect(() => {
+    if (initialData?.searchableProducts?.length) {
+      setSearchableProducts(initialData.searchableProducts);
+    }
+  }, [initialData?.searchableProducts, setSearchableProducts]);
+
+  const fallbackNewArrivals = useMemo(() => {
     const preferredOrder = [
       "rk-organza-02",
       "rk-kurti-03",
@@ -36,48 +57,38 @@ export function Homepage() {
     ];
     return preferredOrder
       .map((id) => PRODUCTS.find((p) => p.id === id))
-      .filter((p): p is (typeof PRODUCTS)[number] => Boolean(p));
+      .filter((p): p is (typeof PRODUCTS)[number] => Boolean(p))
+      .map((p) => ({ ...p, image: resolveMediaUrl(p.image) }));
   }, []);
 
-  // Smooth scroll-triggered animations across the catalog below the hero
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>(".reveal-card").forEach((card, index) => {
-        gsap.from(card, {
-          y: 24,
-          opacity: 0,
-          duration: 0.75,
-          delay: (index % 4) * 0.08,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: card,
-            start: "top 88%",
-            once: true,
-          },
-        });
-      });
-    }, pageRootRef);
+  const newArrivals =
+    initialData?.newArrivals && initialData.newArrivals.length > 0
+      ? initialData.newArrivals
+      : fallbackNewArrivals;
 
-    return () => ctx.revert();
-  }, []);
+  const aboutImageUrl =
+    initialData?.siteAssets?.aboutImageUrl ||
+    resolveMediaUrl("/images/about-atelier.avif");
 
   return (
-    <div ref={pageRootRef} className="min-h-screen bg-[#F8F4EB] text-[#302D29]">
+    <div className="min-h-screen bg-[#F8F4EB] text-[#302D29]">
       <Navbar />
 
       <main>
         {/* 1. CINEMATIC WALNUT WARDROBE HERO REVEAL */}
-        <WardrobeHero />
-
-        {/* RESERVED 450PX AD SPACE (add promotional ad images here later) */}
-        <section
-          id="ad-space"
-          aria-label="Promotional banner space"
-          className="h-[450px] w-full bg-[#FAF7F2]"
+        <WardrobeHero
+          backgroundImageUrl={initialData?.siteAssets?.heroBackgroundUrl}
+          wardrobeImageUrl={initialData?.siteAssets?.heroWardrobeUrl}
         />
 
+        {/* PROMOTIONAL BANNER CAROUSEL */}
+        <PromoBannerCarousel banners={initialData?.banners} />
+
         {/* INTERACTIVE SHOWROOM RACK — COLLECTIONS */}
-        <CollectionsSection />
+        <CollectionsSection
+          rackGarments={initialData?.rackGarments}
+          lifestyleCards={initialData?.lifestyleCards}
+        />
 
         {/* 2. NEW ARRIVALS EDITORIAL SHOWCASE */}
         <NewArrivalsSection products={newArrivals} />
@@ -85,54 +96,79 @@ export function Homepage() {
         {/* 3. ABOUT RAJ K COLLECTION */}
         <section
           id="about"
-          className="scroll-mt-20 border-y border-[#22211E]/10 bg-[#FAF7F2] py-16 sm:py-24"
+          className="scroll-mt-20 bg-[#FAF7F2] py-16 sm:py-24"
         >
-          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 sm:px-10 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <div className="overflow-hidden rounded-[6px] border border-[#22211E]/10 shadow-lg">
-                <img
-                  src="/images/about-atelier.jpg"
-                  alt="Master weaver crafting crimson and gold silk in the Raj K Collection atelier"
-                  className="aspect-[4/3] w-full object-cover"
-                />
-              </div>
-            </div>
-
-            <div className="lg:col-span-6">
-              <div className="flex items-center gap-3">
-                <span className="h-[1px] w-6 bg-[#9A5337]/60" />
-                <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#8E6D5B]">
-                  Our Ajmer Heritage
+          <div className="mx-auto max-w-7xl px-5 sm:px-10">
+            <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-14">
+              <div className="inline-flex items-center gap-3.5">
+                <span className="h-[1px] w-8 bg-[#9A5337]/60 sm:w-10" />
+                <p className="font-atelier text-sm uppercase tracking-[0.26em] text-[#9A5337] sm:text-base">
+                  Our Story
                 </p>
+                <span className="h-[1px] w-8 bg-[#9A5337]/60 sm:w-10" />
               </div>
-              <h2 className="font-serif-display mt-2.5 text-3xl font-normal text-[#22211E] sm:text-5xl">
+              <h2 className="font-atelier mt-2.5 text-3xl font-normal text-[#22211E] sm:text-5xl">
                 About Raj K Collection
               </h2>
-              <p className="mt-5 text-sm leading-relaxed text-[#6B665E] sm:text-base">
-                Rooted in Ajmer, Rajasthan, Raj K Collection collaborates directly with master karigars across Varanasi, Kanchipuram, Chanderi, and Lucknow to preserve India&apos;s living textile arts.
-              </p>
-              <p className="mt-4 text-sm leading-relaxed text-[#6B665E] sm:text-base">
-                Every saree, kurti, and Anarkali begins as pure mulberry yarn and tested zari, shaped on heritage handlooms and tailored in our boutique atelier for effortless everyday rituals and grand celebrations.
-              </p>
+            </div>
 
-              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-[4px] border border-[#22211E]/10 bg-[#F1EFE7] p-5">
-                  <Award className="h-5 w-5 text-[#9A5337]" />
-                  <h3 className="font-serif-display mt-2.5 text-xl font-normal text-[#22211E]">
-                    Silk Mark Authenticated
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#6B665E]">
-                    100% pure mulberry silk, chanderi, and certified handloom weaves.
-                  </p>
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="lg:col-span-6">
+                <div className="overflow-hidden rounded-[6px] border border-[#22211E]/10 shadow-lg">
+                  <img
+                    src={aboutImageUrl}
+                    alt="Master weaver crafting crimson and gold silk for Raj K Collection in Ajmer"
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[4/3] w-full object-cover"
+                  />
                 </div>
-                <div className="rounded-[4px] border border-[#22211E]/10 bg-[#F1EFE7] p-5">
-                  <Sparkles className="h-5 w-5 text-[#9A5337]" />
-                  <h3 className="font-serif-display mt-2.5 text-xl font-normal text-[#22211E]">
-                    Bespoke Blouse &amp; Fit
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#6B665E]">
-                    Complimentary made-to-measure tailoring from our Ajmer salon.
-                  </p>
+              </div>
+
+              <div className="lg:col-span-6">
+                <p className="text-base leading-relaxed text-[#4C4740] sm:text-[17px]">
+                  Based in Ajmer, Rajasthan and founded by Karma Kumawat, Raj K Collection is built on a heartfelt commitment to quality, craftsmanship, and honest pricing. Every fabric and stitch is chosen with care so that every customer leaves with pieces crafted to last.
+                </p>
+                <p className="mt-4 text-base leading-relaxed text-[#4C4740] sm:text-[17px]">
+                  From everyday kurtis, straight and frock suits, Anarkalis, and sarees—both light drapes and heavy festive weaves—to blouses, corsets, night gowns, cardigans, innerwear essentials, socks, and beauty accessories, our curated collection brings together comfort, tradition, and effortless grace under one roof.
+                </p>
+
+                <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="flex flex-col justify-start rounded-2xl border border-[#9A5337]/22 bg-[#F9EFE9] p-5 shadow-[0_4px_14px_rgba(34,24,14,0.04)]">
+                    <div className="flex h-8 items-center gap-2.5">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#9A5337]/12 text-[#9A5337]">
+                        <User className="h-4 w-4" />
+                      </span>
+                      <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#9A5337]">
+                        Owned By
+                      </p>
+                    </div>
+                    <h3 className="font-atelier mt-3.5 text-xl font-normal tracking-[0.015em] text-[#22211E]">
+                      Karma Kumawat
+                    </h3>
+                  </div>
+
+                  <a
+                    href={STORE_MAPS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex flex-col justify-start rounded-2xl border border-[#881824]/22 bg-[#F7ECEE] p-5 shadow-[0_4px_14px_rgba(34,24,14,0.04)] transition-all duration-200 hover:border-[#881824]/45 hover:bg-[#F3E4E7]"
+                  >
+                    <div className="flex h-8 items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#881824]/12 text-[#881824]">
+                          <MapPin className="h-4 w-4" />
+                        </span>
+                        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#881824]">
+                          Location
+                        </p>
+                      </div>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#881824]/70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#881824]" />
+                    </div>
+                    <p className="mt-3.5 text-sm leading-relaxed text-[#22211E]">
+                      {STORE_ADDRESS}
+                    </p>
+                  </a>
                 </div>
               </div>
             </div>
@@ -146,7 +182,7 @@ export function Homepage() {
               <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#8E6D5B]">
                 Patron Reflections
               </p>
-              <h2 className="font-serif-display mt-2 text-3xl font-normal text-[#22211E] sm:text-5xl">
+              <h2 className="font-atelier mt-2 text-3xl font-normal text-[#22211E] sm:text-5xl">
                 Worn &amp; Cherished
               </h2>
             </div>
@@ -181,11 +217,11 @@ export function Homepage() {
       {/* 9. FOOTER */}
       <footer
         id="contact"
-        className="scroll-mt-20 border-t border-[#22211E]/15 bg-[#22211E] text-[#FAF7F2]"
+        className="scroll-mt-20 bg-[#22211E] text-[#FAF7F2]"
       >
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 py-16 sm:px-10 md:grid-cols-12">
           <div className="md:col-span-5">
-            <p className="font-serif-display text-2xl font-normal tracking-[-0.015em] text-[#FAF7F2]">
+            <p className="font-atelier text-2xl font-normal tracking-[-0.015em] text-[#FAF7F2]">
               Raj K <span className="italic text-[#d89c80]">Collection</span>
             </p>
             <p className="mt-1.5 text-sm font-normal text-[#d89c80]">
@@ -215,7 +251,14 @@ export function Homepage() {
             <ul className="mt-4 space-y-3 text-xs text-[#e5dfd7]">
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#d89c80]" />
-                <span>Station Road &amp; Vaishali Nagar Flagship, Ajmer, Rajasthan</span>
+                <a
+                  href={STORE_MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white hover:underline"
+                >
+                  {STORE_ADDRESS}
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 shrink-0 text-[#d89c80]" />

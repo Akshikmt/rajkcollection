@@ -20,14 +20,22 @@ html {
 }
 
 body {
-  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-atelier), Georgia, "Times New Roman", serif;
   background-color: var(--bg-linen);
   color: var(--ink-charcoal);
   overflow-x: hidden;
 }
 
+.font-hero-sans {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
 .font-serif-display {
   font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+}
+
+.font-atelier {
+  font-family: var(--font-atelier), Georgia, "Times New Roman", serif;
 }
 
 @keyframes goldSweep {

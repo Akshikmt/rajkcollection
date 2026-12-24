@@ -1,13 +1,15 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { ArrowRight, Search, X } from "lucide-react";
-import { COLLECTION_GARMENTS } from "@/data/collections";
-import { PRODUCTS, formatINR } from "@/data/products";
+import { ALL_COLLECTION_PRODUCTS, formatINR } from "@/data/collectionCatalog";
+import { PRODUCTS, isTransparentCutout } from "@/data/products";
+import { resolveMediaUrl } from "@/lib/storage/mediaUrls";
 import { useCart } from "@/context/CartContext";
 import { Product } from "@/types";
 
-const QUICK_SEARCH_TERMS = ["Saree", "Kurti", "Anarkali", "Ikat", "Silk"];
+const QUICK_SEARCH_TERMS = ["Kurtis", "Straight Suits", "Sarees", "Blouses", "Cardigans"];
 
 interface HeaderSearchProps {
   /** Renders inline desktop navbar bar vs full-width expandable mobile header row */
@@ -26,7 +28,7 @@ export function HeaderSearch({
   isOpen = true,
   onClose,
 }: HeaderSearchProps) {
-  const { openProductDetails } = useCart();
+  const { openProductDetails, searchableProducts } = useCart();
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -34,15 +36,19 @@ export function HeaderSearch({
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const searchableItems = useMemo<Product[]>(() => {
-    const newArrivals = PRODUCTS.filter((p) => p.collectionTag === "New Arrivals");
-    const combined: Product[] = [...COLLECTION_GARMENTS, ...newArrivals];
+    if (searchableProducts.length > 0) {
+      return searchableProducts;
+    }
+    const combined: Product[] = [...ALL_COLLECTION_PRODUCTS, ...PRODUCTS];
     const seen = new Set<string>();
-    return combined.filter((item) => {
-      if (seen.has(item.id)) return false;
-      seen.add(item.id);
-      return true;
-    });
-  }, []);
+    return combined
+      .filter((item) => {
+        if (seen.has(item.id)) return false;
+        seen.add(item.id);
+        return true;
+      })
+      .map((item) => ({ ...item, image: resolveMediaUrl(item.image) }));
+  }, [searchableProducts]);
 
   const results = useMemo(() => {
     const tokens = query
@@ -65,6 +71,7 @@ export function HeaderSearch({
         item.craft,
         item.colorName,
         item.description,
+        ...(item.keywords ?? []),
       ]
         .join(" ")
         .toLowerCase();
@@ -174,13 +181,13 @@ export function HeaderSearch({
           }}
           onFocus={() => setFocused(true)}
           onKeyDown={handleKeyDown}
-          placeholder="Search sarees, kurtis, silk..."
+          placeholder="Search suits, kurtis, sarees, blouses..."
           aria-label="Search garments"
           data-testid={`header-search-input-${variant}`}
-          className="w-full rounded-[4px] border border-[#22211E]/20 bg-[#FAF7F2]/90 py-1.5 pl-8 pr-8 text-xs text-[#22211E] placeholder:text-[#7A7369] transition focus:border-[#9A5337] focus:bg-white focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="w-full rounded-[4px] border border-[#22211E]/20 bg-[#FAF7F2] py-1.5 pl-8 pr-8 text-xs text-[#22211E] placeholder:text-[#7A7369] transition focus:border-[#9A5337] focus:bg-white focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
 
-        {query ? (
+        {query && (
           <button
             type="button"
             onClick={() => {
@@ -192,15 +199,6 @@ export function HeaderSearch({
           >
             <X className="h-3.5 w-3.5" />
           </button>
-        ) : (
-          variant === "desktop" && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute right-2.5 rounded border border-[#22211E]/15 px-1 text-[10px] font-medium text-[#7A7369]"
-            >
-              /
-            </span>
-          )
         )}
       </div>
 
@@ -261,7 +259,7 @@ export function HeaderSearch({
               </div>
               {results.map((item, idx) => {
                 const isActive = idx === activeIndex;
-                const isTransparentGarment = item.image.endsWith(".png");
+                const isTransparentGarment = isTransparentCutout(item.image, item.isTransparent);
                 return (
                   <button
                     key={item.id}
@@ -286,7 +284,7 @@ export function HeaderSearch({
                       />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-serif-display truncate text-sm font-normal text-[#22211E]">
+                      <p className="font-atelier truncate text-sm font-normal text-[#22211E]">
                         {item.name}
                       </p>
                       <p className="mt-0.5 truncate text-[11px] text-[#6B665E]">
@@ -300,6 +298,17 @@ export function HeaderSearch({
                   </button>
                 );
               })}
+              <Link
+                href="/collections/all"
+                onClick={() => {
+                  setFocused(false);
+                  onClose?.();
+                }}
+                className="flex items-center justify-between bg-[#F3EEE5]/80 px-3.5 py-2.5 text-xs font-medium text-[#9A5337] transition hover:bg-[#EFE8DC]"
+              >
+                <span>Browse all women&apos;s collections with filters</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
           )}
         </div>

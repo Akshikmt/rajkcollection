@@ -48,7 +48,7 @@ export function NewArrivalsSection({ products }: NewArrivalsSectionProps) {
     <section
       id="new-arrivals"
       aria-label="New Arrivals"
-      className="scroll-mt-20 border-b border-[#22211E]/10 py-14 sm:py-20"
+      className="scroll-mt-20 py-14 sm:py-20"
       style={{
         backgroundColor: "#F8ECE6",
         backgroundImage:
@@ -62,7 +62,7 @@ export function NewArrivalsSection({ products }: NewArrivalsSectionProps) {
             Explore Our Latest Picks
           </p>
 
-          <h2 className="font-serif-display mt-3 text-[3.1rem] font-normal leading-[0.98] tracking-[-0.015em] sm:text-[3.5rem]">
+          <h2 className="font-atelier mt-3 text-[3.1rem] font-normal leading-[0.98] tracking-[-0.015em] sm:text-[3.5rem]">
             <span className="block text-[#3A251D]">New</span>
             <span className="block text-[#793C24]">Arrivals</span>
           </h2>
@@ -88,7 +88,7 @@ export function NewArrivalsSection({ products }: NewArrivalsSectionProps) {
             />
           </svg>
 
-          <p className="font-serif-display mt-3 text-[15px] italic text-[#6D5448] sm:text-base">
+          <p className="font-atelier mt-3 text-[15px] italic text-[#6D5448] sm:text-base">
             Fresh styles, timeless elegance.
           </p>
 
@@ -187,9 +187,11 @@ function ArrivalCard({
         <img
           src={product.image}
           alt={product.name}
-          className="h-full w-full object-cover object-top transition duration-700 ease-out group-hover:scale-105"
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
         />
-        <span className="absolute left-3 top-3 rounded-full bg-[#FCF8F4]/95 px-3.5 py-1 text-[11px] font-medium text-[#793C24] shadow-sm backdrop-blur-sm">
+        <span className="absolute left-3 top-3 rounded-full bg-[#FCF8F4] px-3.5 py-1 text-[11px] font-medium text-[#793C24] shadow-sm">
           New
         </span>
       </button>
@@ -200,7 +202,7 @@ function ArrivalCard({
           onClick={onView}
           className="block w-full text-left"
         >
-          <h3 className="font-serif-display line-clamp-2 min-h-[2.6rem] text-[16px] font-normal leading-snug text-[#3A251D] transition group-hover:text-[#793C24]">
+          <h3 className="font-atelier line-clamp-2 min-h-[2.6rem] text-[16px] font-normal leading-snug text-[#3A251D] transition group-hover:text-[#793C24]">
             {product.name}
           </h3>
         </button>

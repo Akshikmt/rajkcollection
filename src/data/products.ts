@@ -16,7 +16,7 @@ export const PRODUCTS: Product[] = [
     colorHex: "#8B1A26",
     accentHex: "#D4AF37",
     sizes: ["Free Size (6.3m with Blouse)"],
-    image: "/images/saree-banarasi-crimson.jpg",
+    image: "/images/saree-banarasi-crimson.avif",
     modelKey: "silk-saree",
     badge: "Signature Heritage",
     description:
@@ -41,7 +41,7 @@ export const PRODUCTS: Product[] = [
     colorHex: "#EDE2CA",
     accentHex: "#C89E48",
     sizes: ["Free Size (6.3m with Blouse)"],
-    image: "/images/wardrobe-sarees.jpg",
+    image: "/images/wardrobe-sarees.avif",
     modelKey: "silk-saree",
     badge: "New Season",
     description:
@@ -67,7 +67,7 @@ export const PRODUCTS: Product[] = [
     colorHex: "#66704A",
     accentHex: "#D9AC84",
     sizes: ["XS", "S", "M", "L", "XL"],
-    image: "/images/wardrobe-kurtis.jpg",
+    image: "/images/wardrobe-kurtis.avif",
     modelKey: "embroidered-kurti",
     badge: "Ajmer Edit",
     description:
@@ -92,7 +92,7 @@ export const PRODUCTS: Product[] = [
     colorHex: "#EFE2CE",
     accentHex: "#D4AF37",
     sizes: ["XS", "S", "M", "L", "XL"],
-    image: "/images/hero-campaign.jpg",
+    image: "/images/hero-campaign.avif",
     modelKey: "anarkali-suit",
     badge: "Runway Showstopper",
     description:
@@ -117,7 +117,7 @@ export const PRODUCTS: Product[] = [
     colorHex: "#1E2D7D",
     accentHex: "#DFB858",
     sizes: ["Free Size (6.3m with Blouse)"],
-    image: "/images/saree-indigo-kanjeevaram.jpg",
+    image: "/images/saree-indigo-kanjeevaram.avif",
     modelKey: "bridal-ethnic",
     badge: "Heirloom",
     description:
@@ -142,7 +142,7 @@ export const PRODUCTS: Product[] = [
     colorHex: "#9C605C",
     accentHex: "#CFA468",
     sizes: ["Free Size (6.3m with Blouse)"],
-    image: "/images/wardrobe-festive.jpg",
+    image: "/images/wardrobe-festive.avif",
     modelKey: "designer-saree",
     badge: "Festive Edit",
     description:
@@ -167,7 +167,7 @@ export const PRODUCTS: Product[] = [
     colorHex: "#7A4858",
     accentHex: "#C89D48",
     sizes: ["Free Size (6.3m with Blouse)"],
-    image: "/images/anarkali-ivory-royal.jpg",
+    image: "/images/anarkali-ivory-royal.avif",
     modelKey: "designer-saree",
     description:
       "Rich plum-rosewood mulberry silk woven with finely detailed botanical zari motifs and an heirloom brocade border.",
@@ -190,7 +190,7 @@ export const PRODUCTS: Product[] = [
     colorHex: "#66704A",
     accentHex: "#9A5337",
     sizes: ["S", "M", "L", "XL"],
-    image: "/images/clothing-rail-hero.jpg",
+    image: "/images/clothing-rail-hero.avif",
     modelKey: "embroidered-kurti",
     description:
       "Our signature Ajmer boutique trio combining an embroidered olive kurti, ivory-gold Banarasi silk drape, and dusty-rose festive saree.",
@@ -200,6 +200,14 @@ export const PRODUCTS: Product[] = [
     ],
   },
 ];
+
+export function isTransparentCutout(
+  src: string,
+  explicitFlag?: boolean | null
+): boolean {
+  if (typeof explicitFlag === "boolean") return explicitFlag;
+  return /\/(?:garment-|garments\/|collections\/\d|\d{2}-)/.test(src);
+}
 
 export const TESTIMONIALS: Testimonial[] = [
   {

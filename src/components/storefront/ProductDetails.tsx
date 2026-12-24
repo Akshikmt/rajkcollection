@@ -3,19 +3,28 @@
 import React, { useEffect, useState } from "react";
 import { Check, ShieldCheck, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { formatINR } from "@/data/products";
+import { formatINR, isTransparentCutout } from "@/data/products";
 
 export function ProductDetails() {
   const { selectedProduct, closeProductDetails } = useCart();
   const [selectedSize, setSelectedSize] = useState<string>("");
+  const [activeImageIdx, setActiveImageIdx] = useState<number>(0);
 
   useEffect(() => {
     if (selectedProduct) {
       setSelectedSize(selectedProduct.sizes[0] || "Free Size");
+      setActiveImageIdx(0);
     }
   }, [selectedProduct]);
 
   if (!selectedProduct) return null;
+
+  const galleryImages =
+    selectedProduct.images && selectedProduct.images.length > 0
+      ? selectedProduct.images
+      : [selectedProduct.image];
+  const activeImage = galleryImages[activeImageIdx] || selectedProduct.image;
+  const isTransparent = isTransparentCutout(activeImage, selectedProduct.isTransparent);
 
   return (
     <div
@@ -40,17 +49,40 @@ export function ProductDetails() {
         </button>
 
         <div
-          className={`relative aspect-[3/4] w-full md:aspect-auto md:min-h-[480px] ${selectedProduct.image.endsWith(".png") ? "bg-[#F4EFE6] p-6" : "bg-[#efe8dc]"
-            }`}
+          className={`relative aspect-[3/4] w-full md:aspect-auto md:min-h-[480px] ${
+            isTransparent ? "bg-[#F4EFE6] p-6" : "bg-[#efe8dc]"
+          }`}
         >
           <img
-            src={selectedProduct.image}
+            src={activeImage}
             alt={selectedProduct.name}
-            className={`h-full w-full ${selectedProduct.image.endsWith(".png")
-              ? "object-contain"
-              : "object-cover object-top"
-              }`}
+            className={`h-full w-full ${
+              isTransparent ? "object-contain" : "object-cover object-top"
+            }`}
           />
+          {galleryImages.length > 1 && (
+            <div className="absolute bottom-4 left-4 right-4 z-10 flex flex-wrap gap-2">
+              {galleryImages.map((imgUrl, idx) => (
+                <button
+                  key={`${imgUrl}-${idx}`}
+                  type="button"
+                  onClick={() => setActiveImageIdx(idx)}
+                  aria-label={`View image ${idx + 1}`}
+                  className={`h-12 w-10 overflow-hidden rounded-[4px] border bg-white/95 p-0.5 transition ${
+                    idx === activeImageIdx
+                      ? "border-[#9A5337] ring-1 ring-[#9A5337]"
+                      : "border-[#22211E]/20 opacity-80 hover:opacity-100"
+                  }`}
+                >
+                  <img
+                    src={imgUrl}
+                    alt=""
+                    className="h-full w-full object-contain"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
           {selectedProduct.badge && (
             <span className="absolute left-5 top-5 rounded-[3px] bg-[#FAF7F2]/92 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-[#9A5337]">
               {selectedProduct.badge}
@@ -63,7 +95,7 @@ export function ProductDetails() {
             <p className="text-[10px] font-medium uppercase tracking-[0.26em] text-[#9A5337]">
               {selectedProduct.category} · {selectedProduct.collectionTag}
             </p>
-            <h2 className="font-serif-display mt-2 text-3xl font-normal text-[#22211E]">
+            <h2 className="font-atelier mt-2 text-3xl font-normal text-[#22211E]">
               {selectedProduct.name}
             </h2>
             <p className="mt-1 text-sm text-[#6B665E]">{selectedProduct.subtitle}</p>
@@ -95,12 +127,26 @@ export function ProductDetails() {
               </div>
               <div className="flex justify-between gap-2">
                 <dt className="font-medium text-[#6B665E]">Palette</dt>
-                <dd className="flex items-center gap-1.5 font-semibold text-[#22211E]">
-                  <span
-                    className="inline-block h-3 w-3 rounded-full border border-[#22211E]/20"
-                    style={{ backgroundColor: selectedProduct.colorHex }}
-                  />
-                  {selectedProduct.colorName}
+                <dd className="flex flex-wrap items-center justify-end gap-2 font-semibold text-[#22211E]">
+                  {selectedProduct.colors && selectedProduct.colors.length > 1 ? (
+                    selectedProduct.colors.map((c) => (
+                      <span key={c.name} className="inline-flex items-center gap-1">
+                        <span
+                          className="inline-block h-3 w-3 rounded-full border border-[#22211E]/20"
+                          style={{ backgroundColor: c.hex }}
+                        />
+                        <span>{c.name}</span>
+                      </span>
+                    ))
+                  ) : (
+                    <>
+                      <span
+                        className="inline-block h-3 w-3 rounded-full border border-[#22211E]/20"
+                        style={{ backgroundColor: selectedProduct.colorHex }}
+                      />
+                      {selectedProduct.colorName}
+                    </>
+                  )}
                 </dd>
               </div>
             </dl>

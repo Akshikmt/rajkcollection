@@ -1,4 +1,28 @@
-export type GarmentCategory = "Sarees" | "Kurtis" | "Anarkalis" | "Collections";
+export type WomenClothingCategory =
+  | "Straight Suits"
+  | "Frock Suits"
+  | "Anarkali Suits"
+  | "Straight Kurtis"
+  | "Frock Kurtis"
+  | "Lyra Cut"
+  | "Blouses"
+  | "Light Sarees"
+  | "Heavy Sarees"
+  | "Gowns"
+  | "Woolen Blouses"
+  | "Cardigans";
+
+export type GarmentCategory =
+  | "Sarees"
+  | "Kurtis"
+  | "Anarkalis"
+  | "Collections"
+  | "Corset"
+  | "Night Gowns"
+  | "Beauty & Accessories"
+  | "Innerwear & Essentials"
+  | "Socks"
+  | WomenClothingCategory;
 
 export type GarmentModelKey =
   | "silk-saree"
@@ -6,6 +30,17 @@ export type GarmentModelKey =
   | "embroidered-kurti"
   | "anarkali-suit"
   | "bridal-ethnic";
+
+export type ApparelWeight = "Light & Everyday" | "Heavy & Festive" | "Winter & Woolen";
+
+export type ColorFamily =
+  | "Ivory & Cream"
+  | "Crimson & Maroon"
+  | "Mustard & Gold"
+  | "Rose & Pink"
+  | "Sage & Olive"
+  | "Indigo & Plum"
+  | "Beige & Camel";
 
 export interface Product {
   id: string;
@@ -22,11 +57,19 @@ export interface Product {
   colorHex: string;
   accentHex: string;
   sizes: string[];
+  colors?: Array<{ name: string; hex: string }>;
   image: string;
+  images?: string[];
+  isTransparent?: boolean;
   modelKey: GarmentModelKey;
   description: string;
   careInstructions: string[];
   badge?: string;
+  weightTag?: ApparelWeight;
+  colorFamily?: ColorFamily;
+  inStock?: boolean;
+  occasion?: string;
+  keywords?: string[];
 }
 
 export interface CartItem {

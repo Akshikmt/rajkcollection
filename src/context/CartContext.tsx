@@ -7,6 +7,8 @@ interface CartContextValue {
   items: CartItem[];
   isCartOpen: boolean;
   selectedProduct: Product | null;
+  searchableProducts: Product[];
+  setSearchableProducts: (products: Product[]) => void;
   totalItems: number;
   subtotal: number;
   openCart: () => void;
@@ -25,6 +27,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [searchableProducts, setSearchableProducts] = useState<Product[]>([]);
 
   const openCart = useCallback(() => setIsCartOpen(true), []);
   const closeCart = useCallback(() => setIsCartOpen(false), []);
@@ -86,6 +89,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       items,
       isCartOpen,
       selectedProduct,
+      searchableProducts,
+      setSearchableProducts,
       totalItems,
       subtotal,
       openCart,
@@ -101,6 +106,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       items,
       isCartOpen,
       selectedProduct,
+      searchableProducts,
       totalItems,
       subtotal,
       openCart,
