@@ -2,10 +2,12 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowUpDown, ChevronDown, Heart, Search, SlidersHorizontal, Star, X } from "lucide-react";
 import {
   CollectionMeta,
   CollectionProduct,
+  findMatchingCollections,
   formatINR,
   getPriceCapForCollection,
 } from "@/data/collectionCatalog";
@@ -78,6 +80,7 @@ export function CollectionCatalogView({
   meta: CollectionMeta;
   products: CollectionProduct[];
 }) {
+  const router = useRouter();
   const { openProductDetails } = useCart();
 
   const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
@@ -94,6 +97,11 @@ export function CollectionCatalogView({
   const [wishlistIds, setWishlistIds] = useState<string[]>([]);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(18);
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (q) setSearchQuery(q);
+  }, []);
 
   const toggleItem = (value: string, setter: React.Dispatch<React.SetStateAction<string[]>>) => {
     setter((prev) =>
@@ -459,7 +467,20 @@ export function CollectionCatalogView({
             <span className="hidden sm:inline">Home</span>
           </Link>
 
-          <div className="relative mx-auto flex w-full max-w-2xl items-center">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const trimmed = searchQuery.trim();
+              if (!trimmed) return;
+              const matches = findMatchingCollections(trimmed);
+              if (matches.length > 0 && matches[0].slug !== meta.slug) {
+                router.push(`/collections/${matches[0].slug}`);
+              } else if (filteredProducts.length === 0 && meta.slug !== "all") {
+                router.push(`/collections/all?q=${encodeURIComponent(trimmed)}`);
+              }
+            }}
+            className="relative mx-auto flex w-full max-w-2xl items-center"
+          >
             <Search
               aria-hidden="true"
               className="pointer-events-none absolute left-4 h-4 w-4 text-[#6B665E]"
@@ -483,7 +504,7 @@ export function CollectionCatalogView({
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
-          </div>
+          </form>
 
           <span className="hidden shrink-0 text-xs text-[#6B665E] md:inline">
             {filteredProducts.length} results

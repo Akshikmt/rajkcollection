@@ -2937,3 +2937,77 @@ export function formatINR(amount: number): string {
     maximumFractionDigits: 0,
   }).format(amount);
 }
+
+const COLLECTION_SEARCH_ALIASES: Record<string, string[]> = {
+  suits: ["suit", "suits", "women suit"],
+  "straight-suits": ["straight suit", "straight suits", "cotton suit"],
+  "frock-suits": ["frock suit", "frock suits", "flared suit"],
+  "anarkali-suits": ["anarkali", "anarkalis", "anarkali suit", "anarkali suits", "kalidar"],
+  kurtis: ["kurti", "kurtis", "kurta", "kurtas"],
+  "straight-kurtis": ["straight kurti", "straight kurtis", "chikankari kurti"],
+  "frock-kurtis": ["frock kurti", "frock kurtis", "tiered kurti"],
+  "lyra-cut": ["lyra", "lyra cut", "lyra kurti", "side slit kurti"],
+  blouses: ["blouse", "blouses", "saree blouse", "saree blouses"],
+  sarees: ["saree", "sarees", "sari", "saris", "drape"],
+  "light-sarees": ["light saree", "light sarees", "organza saree", "georgette saree", "chiffon saree"],
+  "heavy-sarees": ["heavy saree", "heavy sarees", "banarasi", "kanjeevaram", "bridal saree"],
+  gowns: ["gown", "gowns", "festive gown", "ethnic gown"],
+  "woolen-blouses": ["woolen", "woolen blouse", "woolen blouses", "winter blouse"],
+  cardigans: ["cardigan", "cardigans", "sweater", "knitwear"],
+  corset: ["corset", "corsets", "coord", "co ord", "coord set"],
+  "night-gowns": ["night gown", "night gowns", "nightgown", "nightwear", "sleepwear"],
+  "beauty-accessories": ["beauty", "accessories", "jewellery", "jewelry", "jhumka", "necklace", "scrunchie", "lipstick"],
+  "innerwear-essentials": ["innerwear", "essentials", "lingerie", "bra", "lace set"],
+  socks: ["sock", "socks", "winter socks"],
+  "under-500": ["under 500", "under 500rs", "500"],
+  "under-1000": ["under 1000", "under 1000rs", "1000"],
+  "under-1500": ["under 1500", "under 1500rs", "1500"],
+  all: ["all", "all collections", "catalog", "catalogue"],
+};
+
+export function findMatchingCollections(query: string): CollectionMeta[] {
+  const normalized = query
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!normalized) return [];
+
+  const allMetas: CollectionMeta[] = [
+    ...COLLECTION_DEFINITIONS,
+    ...PRICE_COLLECTION_TIERS.map((t) => t.meta),
+    getCollectionMeta("all"),
+  ];
+
+  const scored: Array<{ meta: CollectionMeta; score: number }> = [];
+
+  for (const meta of allMetas) {
+    const titleLower = meta.title.toLowerCase();
+    const slugWords = meta.slug.replace(/-/g, " ");
+    const aliases = COLLECTION_SEARCH_ALIASES[meta.slug] ?? [];
+    const candidates = [titleLower, slugWords, ...aliases];
+
+    let bestScore = 0;
+    for (const cand of candidates) {
+      if (cand === normalized) {
+        bestScore = Math.max(bestScore, 100);
+      } else if (cand.startsWith(normalized)) {
+        bestScore = Math.max(bestScore, 70);
+      } else if (normalized.startsWith(cand) || cand.includes(normalized)) {
+        bestScore = Math.max(bestScore, 50);
+      }
+    }
+
+    if (bestScore > 0) {
+      // Boost primary broad parent categories slightly over narrower matches on equal score
+      if (["sarees", "kurtis", "suits", "blouses", "cardigans", "socks"].includes(meta.slug)) {
+        bestScore += 5;
+      }
+      scored.push({ meta, score: bestScore });
+    }
+  }
+
+  return scored.sort((a, b) => b.score - a.score).map((s) => s.meta);
+}
