@@ -48,14 +48,24 @@ export function NewArrivalsSection({ products }: NewArrivalsSectionProps) {
     <section
       id="new-arrivals"
       aria-label="New Arrivals"
-      className="scroll-mt-20 py-14 sm:py-20"
+      className="relative scroll-mt-20 py-16 sm:py-24"
       style={{
         backgroundColor: "#F8ECE6",
         backgroundImage:
           "radial-gradient(ellipse at 14% 22%, rgba(252, 245, 240, 0.96) 0%, rgba(247, 232, 224, 0.5) 48%, transparent 78%), linear-gradient(135deg, #FBF4EF 0%, #F5E5DC 52%, #FAF3EE 100%)",
       }}
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-5 sm:px-10 lg:grid-cols-12 lg:gap-6">
+      {/* Gradual top & bottom color transitions into neighboring #FAF7F2 sections */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-20 bg-gradient-to-b from-[#FAF7F2] via-[#FAF7F2]/60 to-transparent sm:h-28"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-20 bg-gradient-to-t from-[#FAF7F2] via-[#FAF7F2]/60 to-transparent sm:h-28"
+      />
+
+      <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-5 sm:px-10 lg:grid-cols-12 lg:gap-6">
         {/* Left Editorial Column */}
         <div className="flex flex-col items-center text-center lg:col-span-3 lg:items-start lg:text-left">
           <p className="text-[10px] font-medium uppercase tracking-[0.26em] text-[#8E6D5B]">

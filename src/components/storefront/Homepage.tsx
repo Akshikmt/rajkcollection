@@ -4,13 +4,19 @@ import React, { useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
 import {
   ExternalLink,
+  Facebook,
   Instagram,
   Mail,
   MapPin,
   Phone,
-  Quote,
   User,
 } from "lucide-react";
+
+const ORDER_PHONE_DISPLAY = "8955328340";
+const ORDER_PHONE_E164 = "918955328340";
+const INSTAGRAM_URL =
+  "https://www.instagram.com/raj_k_collection?cnvx=dTllOWkwNTlucGM5";
+const FACEBOOK_URL = "https://www.facebook.com/share/1JAiBtKg26/";
 
 const STORE_ADDRESS =
   "538/1, LIC Colony, Vaishali Nagar, near Hotel Aaram, Ajmer, Rajasthan 305001";
@@ -24,6 +30,7 @@ import { useCart } from "@/context/CartContext";
 import { WardrobeHero } from "@/components/hero/WardrobeHero";
 import { CollectionsSection } from "@/components/collections/CollectionsSection";
 import { Navbar } from "./Navbar";
+import { FloatingWhatsApp } from "./FloatingWhatsApp";
 import { NewArrivalsSection } from "./NewArrivalsSection";
 import { PromoBannerCarousel } from "./PromoBannerCarousel";
 
@@ -96,7 +103,7 @@ export function Homepage({
         {/* 3. ABOUT RAJ K COLLECTION */}
         <section
           id="about"
-          className="scroll-mt-20 bg-[#FAF7F2] py-16 sm:py-24"
+          className="scroll-mt-20 bg-[#FAF7F2] pb-14 pt-16 sm:pb-20 sm:pt-24"
         >
           <div className="mx-auto max-w-7xl px-5 sm:px-10">
             <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-14">
@@ -172,43 +179,132 @@ export function Homepage({
                 </div>
               </div>
             </div>
+
+            {/* Order Contact & Social Channels Bar */}
+            <div className="mt-10 flex flex-col justify-between gap-6 rounded-2xl border border-[#22211E]/10 bg-white/85 px-6 py-5 shadow-[0_6px_22px_rgba(34,24,14,0.04)] sm:mt-12 sm:flex-row sm:items-center sm:px-8 sm:py-6">
+              <div className="flex items-center gap-4">
+                <a
+                  href={`tel:+${ORDER_PHONE_E164}`}
+                  aria-label={`Call ${ORDER_PHONE_DISPLAY}`}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#9A5337]/12 text-[#9A5337] transition-colors hover:bg-[#9A5337] hover:text-white"
+                >
+                  <Phone className="h-5 w-5" />
+                </a>
+                <div>
+                  <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#8E6D5B]">
+                    To Order, Contact
+                  </p>
+                  <a
+                    href={`tel:+${ORDER_PHONE_E164}`}
+                    className="font-atelier mt-0.5 inline-block text-xl font-normal tracking-[0.03em] text-[#22211E] transition-colors hover:text-[#9A5337] sm:text-2xl"
+                  >
+                    +91 {ORDER_PHONE_DISPLAY}
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex flex-col items-start gap-2.5 sm:items-end">
+                <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#8E6D5B]">
+                  Join Us on Socials
+                </p>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <a
+                    href={INSTAGRAM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#9A5337]/25 bg-[#F9EFE9] px-4 py-2 text-xs font-medium text-[#7A3B23] transition-colors hover:border-[#9A5337] hover:bg-[#9A5337] hover:text-white"
+                  >
+                    <Instagram className="h-4 w-4" />
+                    <span>Instagram</span>
+                  </a>
+
+                  <a
+                    href={FACEBOOK_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#2D4A7C]/25 bg-[#EEF2F8] px-4 py-2 text-xs font-medium text-[#2D4A7C] transition-colors hover:border-[#2D4A7C] hover:bg-[#2D4A7C] hover:text-white"
+                  >
+                    <Facebook className="h-4 w-4" />
+                    <span>Facebook</span>
+                  </a>
+
+                  <a
+                    href={`https://wa.me/${ORDER_PHONE_E164}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#1F6E43]/25 bg-[#EBF5EE] px-4 py-2 text-xs font-medium text-[#1F6E43] transition-colors hover:border-[#1F6E43] hover:bg-[#1F6E43] hover:text-white"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4"
+                      aria-hidden="true"
+                    >
+                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                    </svg>
+                    <span>WhatsApp</span>
+                  </a>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
         {/* 8. CUSTOMER TESTIMONIALS */}
-        <section id="testimonials" className="bg-[#F1EFE7] py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-5 sm:px-10">
+        <section id="testimonials" className="relative bg-[#F1EFE7] py-16 sm:py-24">
+          {/* Gradual top color blend from #FAF7F2 About section */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-0 h-20 bg-gradient-to-b from-[#FAF7F2] via-[#FAF7F2]/60 to-transparent sm:h-28"
+          />
+
+          <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-10">
             <div className="mx-auto max-w-2xl text-center">
-              <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-[#8E6D5B]">
-                Patron Reflections
-              </p>
-              <h2 className="font-atelier mt-2 text-3xl font-normal text-[#22211E] sm:text-5xl">
+              <h2 className="font-atelier text-3xl font-normal text-[#22211E] sm:text-5xl">
                 Worn &amp; Cherished
               </h2>
             </div>
 
-            <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-              {TESTIMONIALS.map((item) => (
-                <blockquote
-                  key={item.id}
-                  className="reveal-card flex flex-col justify-between rounded-[4px] border border-[#22211E]/10 bg-[#FAF7F2] p-7"
-                >
-                  <div>
-                    <Quote className="h-5 w-5 text-[#9A5337]" />
-                    <p className="mt-4 text-sm leading-relaxed text-[#302D29] sm:text-base">
+            <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
+              {TESTIMONIALS.map((item, idx) => {
+                const accents = [
+                  "bg-[#9A5337]",
+                  "bg-[#881824]",
+                  "bg-[#255444]",
+                ];
+                const borders = [
+                  "border-[#9A5337]/20 hover:border-[#9A5337]/45",
+                  "border-[#881824]/20 hover:border-[#881824]/45",
+                  "border-[#255444]/20 hover:border-[#255444]/45",
+                ];
+                return (
+                  <blockquote
+                    key={item.id}
+                    className={`reveal-card flex flex-col items-center justify-between rounded-2xl border bg-[#FAF7F2] px-7 py-8 text-center shadow-[0_8px_24px_rgba(34,24,14,0.05)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(34,24,14,0.1)] ${borders[idx % borders.length]}`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`h-1 w-10 rounded-full ${accents[idx % accents.length]}`}
+                    />
+                    <p className="mt-6 text-[15px] leading-relaxed text-[#302D29] sm:text-base">
                       &ldquo;{item.quote}&rdquo;
                     </p>
-                  </div>
-                  <footer className="mt-6 border-t border-[#22211E]/10 pt-4">
-                    <p className="text-sm font-medium text-[#22211E]">
-                      {item.name} · <span className="font-normal text-[#6B665E]">{item.city}</span>
-                    </p>
-                    <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.14em] text-[#9A5337]">
-                      {item.occasion} — {item.purchasedItem}
-                    </p>
-                  </footer>
-                </blockquote>
-              ))}
+                    <footer className="mt-7 flex w-full flex-col items-center pt-2">
+                      <span
+                        aria-hidden="true"
+                        className="mb-3.5 h-[1px] w-8 bg-[#22211E]/15"
+                      />
+                      <p className="font-atelier text-lg font-normal tracking-[0.02em] text-[#22211E]">
+                        {item.name}
+                      </p>
+                    </footer>
+                  </blockquote>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -220,7 +316,7 @@ export function Homepage({
         className="scroll-mt-20 bg-[#22211E] text-[#FAF7F2]"
       >
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-5 py-16 sm:px-10 md:grid-cols-12">
-          <div className="md:col-span-5">
+          <div className="md:col-span-7">
             <p className="font-atelier text-2xl font-normal tracking-[-0.015em] text-[#FAF7F2]">
               Raj K <span className="italic text-[#d89c80]">Collection</span>
             </p>
@@ -228,23 +324,11 @@ export function Homepage({
               Where tradition meets elegance.
             </p>
             <p className="mt-4 max-w-sm text-xs leading-relaxed text-[#c6bfb5]">
-              Flagship atelier in Ajmer, Rajasthan—celebrating pure Indian handlooms, bridal zari sarees, and everyday artisanal silhouettes.
+              Women&apos;s wear store in Ajmer, Rajasthan—celebrating quality kurtis, suits, sarees, and everyday styles.
             </p>
           </div>
 
-          <div className="md:col-span-3">
-            <h3 className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#d89c80]">
-              Navigation
-            </h3>
-            <ul className="mt-4 space-y-2.5 text-xs text-[#e5dfd7]">
-              <li><a href="#collections" className="hover:text-white">Collections</a></li>
-              <li><a href="#new-arrivals" className="hover:text-white">New Arrivals</a></li>
-              <li><a href="#about" className="hover:text-white">Our Ajmer Atelier</a></li>
-              <li><a href="#testimonials" className="hover:text-white">Patron Reflections</a></li>
-            </ul>
-          </div>
-
-          <div className="md:col-span-4">
+          <div className="md:col-span-5">
             <h3 className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#d89c80]">
               Visit the Store
             </h3>
@@ -262,15 +346,32 @@ export function Homepage({
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 shrink-0 text-[#d89c80]" />
-                <span>+91 98290 44112 (By Appointment)</span>
+                <a
+                  href={`tel:+${ORDER_PHONE_E164}`}
+                  className="hover:text-white hover:underline"
+                >
+                  +91 {ORDER_PHONE_DISPLAY}
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 shrink-0 text-[#d89c80]" />
-                <span>concierge@rajkcollection.com</span>
+                <a
+                  href="mailto:karmakumawat8955@gmail.com"
+                  className="hover:text-white hover:underline"
+                >
+                  karmakumawat8955@gmail.com
+                </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Instagram className="h-4 w-4 shrink-0 text-[#d89c80]" />
-                <span>@rajkcollection.ajmer</span>
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-white hover:underline"
+                >
+                  @raj_k_collection
+                </a>
               </li>
             </ul>
           </div>
@@ -282,6 +383,7 @@ export function Homepage({
       </footer>
 
       <ProductDetails />
+      <FloatingWhatsApp />
     </div>
   );
 }

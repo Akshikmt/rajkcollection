@@ -12,6 +12,7 @@ import {
 import { useCart } from "@/context/CartContext";
 import { isTransparentCutout } from "@/data/products";
 import { ProductDetails } from "@/components/storefront/ProductDetails";
+import { FloatingWhatsApp } from "@/components/storefront/FloatingWhatsApp";
 
 type SortOption = "featured" | "newest" | "price-asc" | "price-desc";
 type PriceRangeId =
@@ -748,6 +749,7 @@ export function CollectionCatalogView({
       )}
 
       <ProductDetails />
+      <FloatingWhatsApp />
     </div>
   );
 }

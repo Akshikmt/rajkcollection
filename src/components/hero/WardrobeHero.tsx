@@ -164,6 +164,7 @@ export function WardrobeHero({
             opacity: HERO_BG_OPACITY,
           }}
         />
+        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-b from-transparent to-[#FAF7F2]" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-10">
