@@ -188,7 +188,7 @@ export function PromoBannerCarousel({
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
         style={{ touchAction: "pan-y" }}
-        className="relative mx-auto aspect-[7/3] w-full cursor-default select-none overflow-hidden rounded-[8px] bg-[#FAF7F2] lg:aspect-auto lg:h-[450px]"
+        className="relative mx-auto aspect-[14/5] w-full max-h-[470px] cursor-default select-none overflow-hidden rounded-[8px] bg-[#FAF7F2]"
       >
         {/* Sliding horizontal track */}
         <div
@@ -202,21 +202,27 @@ export function PromoBannerCarousel({
             transform: `translate3d(calc(-${trackIndex * 100}% + ${dragOffsetPx}px), 0, 0)`,
           }}
         >
-          {renderedSlides.map((slide, idx) => (
-            <div
-              key={`${slide.id}-${idx}`}
-              aria-hidden={idx !== activeDotIndex}
-              className="flex h-full w-full shrink-0 cursor-default items-center justify-center select-none"
-            >
-              <img
-                src={slide.image}
-                alt={slide.alt}
-                decoding="async"
-                draggable={false}
-                className="h-full w-full object-cover object-center"
-              />
-            </div>
-          ))}
+          {renderedSlides.map((slide, idx) => {
+            const logicalIdx = idx % totalSlides;
+            const isFirstBanner = logicalIdx === 0;
+            return (
+              <div
+                key={`${slide.id}-${idx}`}
+                aria-hidden={idx !== activeDotIndex}
+                className="flex h-full w-full shrink-0 cursor-default items-center justify-center select-none"
+              >
+                <img
+                  src={slide.image}
+                  alt={slide.alt}
+                  decoding="async"
+                  draggable={false}
+                  className={`h-full w-full object-center ${
+                    isFirstBanner ? "object-contain" : "object-cover"
+                  }`}
+                />
+              </div>
+            );
+          })}
         </div>
 
         {/* Pagination dots indicating active slide and total slide count */}
