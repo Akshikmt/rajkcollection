@@ -36,7 +36,7 @@ export function BannersManagerTab({
   const [description, setDescription] = useState("");
   const [placement, setPlacement] =
     useState<AdminBannerRecord["placement"]>("promo_carousel");
-  const [linkHref, setLinkHref] = useState("/collections/all");
+  const [linkHref, setLinkHref] = useState("");
   const [displayOrder, setDisplayOrder] = useState("1");
   const [isActive, setIsActive] = useState(true);
   const [imageUrl, setImageUrl] = useState("");
@@ -72,7 +72,7 @@ export function BannersManagerTab({
     setTitle("");
     setDescription("");
     setPlacement("promo_carousel");
-    setLinkHref("/collections/all");
+    setLinkHref("");
     setDisplayOrder(String(banners.filter((b) => b.placement === "promo_carousel").length + 1));
     setIsActive(true);
     setImageUrl("");

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { resolveMediaUrl } from "@/lib/storage/mediaUrls";
 
 export interface PromoBannerSlide {
@@ -40,6 +39,7 @@ const DEFAULT_PROMO_BANNERS: PromoBannerSlide[] = [
 ];
 
 const AUTO_SLIDE_INTERVAL_MS = 5000;
+const SWIPE_THRESHOLD_PX = 40;
 
 export function PromoBannerCarousel({
   banners,
@@ -55,14 +55,26 @@ export function PromoBannerCarousel({
 
   const [trackIndex, setTrackIndex] = useState(0);
   const [disableTransition, setDisableTransition] = useState(false);
+  const [dragOffsetPx, setDragOffsetPx] = useState(0);
   const [timerResetKey, setTimerResetKey] = useState(0);
   const rafRef = useRef<number>(0);
+
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef<{
+    active: boolean;
+    startX: number;
+    currentX: number;
+  }>({
+    active: false,
+    startX: 0,
+    currentX: 0,
+  });
 
   useEffect(() => {
     if (totalSlides <= 1) return;
 
     const interval = window.setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || dragStateRef.current.active) return;
       setDisableTransition(false);
       setTrackIndex((prev) => (prev >= totalSlides ? totalSlides : prev + 1));
     }, AUTO_SLIDE_INTERVAL_MS);
@@ -90,8 +102,75 @@ export function PromoBannerCarousel({
 
   const handleSelectSlide = (index: number) => {
     setDisableTransition(false);
+    setDragOffsetPx(0);
     setTrackIndex(index);
     setTimerResetKey((k) => k + 1);
+  };
+
+  const slideNext = () => {
+    if (totalSlides <= 1) return;
+    setDisableTransition(false);
+    setTrackIndex((prev) => (prev >= totalSlides ? totalSlides : prev + 1));
+    setTimerResetKey((k) => k + 1);
+  };
+
+  const slidePrev = () => {
+    if (totalSlides <= 1) return;
+    if (trackIndex === 0) {
+      // Jump seamlessly to trailing clone at totalSlides, then animate to totalSlides - 1
+      setDisableTransition(true);
+      setTrackIndex(totalSlides);
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = window.requestAnimationFrame(() => {
+          setDisableTransition(false);
+          setTrackIndex(totalSlides - 1);
+        });
+      });
+    } else {
+      setDisableTransition(false);
+      setTrackIndex((prev) => Math.max(0, prev - 1));
+    }
+    setTimerResetKey((k) => k + 1);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (totalSlides <= 1) return;
+    // Ignore drags starting on pagination dots
+    if ((e.target as HTMLElement).closest("[role='tablist']")) return;
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+
+    dragStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      currentX: e.clientX,
+    };
+    setDisableTransition(true);
+    viewportRef.current?.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.active) return;
+    dragStateRef.current.currentX = e.clientX;
+    setDragOffsetPx(e.clientX - dragStateRef.current.startX);
+  };
+
+  const finishDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.active) return;
+    const dx = dragStateRef.current.currentX - dragStateRef.current.startX;
+    dragStateRef.current.active = false;
+
+    if (viewportRef.current?.hasPointerCapture(e.pointerId)) {
+      viewportRef.current.releasePointerCapture(e.pointerId);
+    }
+
+    setDragOffsetPx(0);
+    setDisableTransition(false);
+
+    if (dx <= -SWIPE_THRESHOLD_PX) {
+      slideNext();
+    } else if (dx >= SWIPE_THRESHOLD_PX) {
+      slidePrev();
+    }
   };
 
   const activeDotIndex = trackIndex % totalSlides;
@@ -102,7 +181,15 @@ export function PromoBannerCarousel({
       aria-label="Promotional banner carousel"
       className="w-full bg-[#FAF7F2] px-2 py-3 sm:px-3 sm:py-5 lg:px-4 lg:py-6"
     >
-      <div className="relative mx-auto aspect-[7/3] w-full overflow-hidden rounded-[8px] lg:aspect-auto lg:h-[450px]">
+      <div
+        ref={viewportRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+        style={{ touchAction: "pan-y" }}
+        className="relative mx-auto aspect-[3/1] w-full cursor-default select-none overflow-hidden rounded-[8px] bg-[#FAF7F2] lg:aspect-[16/5] lg:max-h-[480px]"
+      >
         {/* Sliding horizontal track */}
         <div
           onTransitionEnd={handleTransitionEnd}
@@ -112,45 +199,31 @@ export function PromoBannerCarousel({
               : "transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
           }`}
           style={{
-            transform: `translate3d(-${trackIndex * 100}%, 0, 0)`,
+            transform: `translate3d(calc(-${trackIndex * 100}% + ${dragOffsetPx}px), 0, 0)`,
           }}
         >
-          {renderedSlides.map((slide, idx) => {
-            const img = (
+          {renderedSlides.map((slide, idx) => (
+            <div
+              key={`${slide.id}-${idx}`}
+              aria-hidden={idx !== activeDotIndex}
+              className="flex h-full w-full shrink-0 cursor-default items-center justify-center select-none"
+            >
               <img
                 src={slide.image}
                 alt={slide.alt}
                 decoding="async"
                 draggable={false}
-                className="h-full w-full object-cover object-center"
+                className="h-full w-full object-contain object-center"
               />
-            );
-            return slide.linkHref ? (
-              <Link
-                key={`${slide.id}-${idx}`}
-                href={slide.linkHref}
-                aria-hidden={idx !== activeDotIndex}
-                className="block h-full w-full shrink-0 select-none"
-              >
-                {img}
-              </Link>
-            ) : (
-              <div
-                key={`${slide.id}-${idx}`}
-                aria-hidden={idx !== activeDotIndex}
-                className="block h-full w-full shrink-0 cursor-default select-none"
-              >
-                {img}
-              </div>
-            );
-          })}
+            </div>
+          ))}
         </div>
 
         {/* Pagination dots indicating active slide and total slide count */}
         <div
           role="tablist"
           aria-label="Banner slides"
-          className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 sm:bottom-4 sm:gap-2.5 lg:bottom-5 lg:gap-3"
+          className="absolute bottom-1.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 sm:bottom-3.5 sm:gap-2.5 lg:bottom-5 lg:gap-3"
         >
           {activeSlides.map((slide, idx) => {
             const isActive = idx === activeDotIndex;
