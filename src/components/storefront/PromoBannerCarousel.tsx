@@ -188,7 +188,7 @@ export function PromoBannerCarousel({
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
         style={{ touchAction: "pan-y" }}
-        className="relative mx-auto aspect-[3/1] w-full cursor-default select-none overflow-hidden rounded-[8px] bg-[#FAF7F2] lg:aspect-[16/5] lg:max-h-[480px]"
+        className="relative mx-auto aspect-[7/3] w-full cursor-default select-none overflow-hidden rounded-[8px] bg-[#FAF7F2] lg:aspect-auto lg:h-[450px]"
       >
         {/* Sliding horizontal track */}
         <div
@@ -202,28 +202,34 @@ export function PromoBannerCarousel({
             transform: `translate3d(calc(-${trackIndex * 100}% + ${dragOffsetPx}px), 0, 0)`,
           }}
         >
-          {renderedSlides.map((slide, idx) => (
-            <div
-              key={`${slide.id}-${idx}`}
-              aria-hidden={idx !== activeDotIndex}
-              className="flex h-full w-full shrink-0 cursor-default items-center justify-center select-none"
-            >
-              <img
-                src={slide.image}
-                alt={slide.alt}
-                decoding="async"
-                draggable={false}
-                className="h-full w-full object-contain object-center"
-              />
-            </div>
-          ))}
+          {renderedSlides.map((slide, idx) => {
+            const logicalIdx = idx % totalSlides;
+            const isWideBanner = logicalIdx >= 2;
+            return (
+              <div
+                key={`${slide.id}-${idx}`}
+                aria-hidden={idx !== activeDotIndex}
+                className="flex h-full w-full shrink-0 cursor-default items-center justify-center select-none"
+              >
+                <img
+                  src={slide.image}
+                  alt={slide.alt}
+                  decoding="async"
+                  draggable={false}
+                  className={`h-full w-full object-center ${
+                    isWideBanner ? "object-contain lg:object-cover" : "object-cover"
+                  }`}
+                />
+              </div>
+            );
+          })}
         </div>
 
         {/* Pagination dots indicating active slide and total slide count */}
         <div
           role="tablist"
           aria-label="Banner slides"
-          className="absolute bottom-1.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 sm:bottom-3.5 sm:gap-2.5 lg:bottom-5 lg:gap-3"
+          className="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 sm:bottom-4 sm:gap-2.5 lg:bottom-5 lg:gap-3"
         >
           {activeSlides.map((slide, idx) => {
             const isActive = idx === activeDotIndex;
