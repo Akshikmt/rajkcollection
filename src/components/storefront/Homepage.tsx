@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useEffect, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Facebook,
   Instagram,
@@ -45,6 +47,23 @@ export function Homepage({
   initialData?: StorefrontHomepagePayload;
 } = {}) {
   const { setSearchableProducts } = useCart();
+  const reviewsTrackRef = useRef<HTMLDivElement | null>(null);
+  const [activeReview, setActiveReview] = useState(0);
+
+  const handleReviewsScroll = useCallback(() => {
+    const el = reviewsTrackRef.current;
+    if (!el || el.clientWidth === 0) return;
+    const idx = Math.round(el.scrollLeft / el.clientWidth);
+    setActiveReview(Math.min(Math.max(0, idx), TESTIMONIALS.length - 1));
+  }, []);
+
+  const scrollToReview = (index: number) => {
+    const el = reviewsTrackRef.current;
+    if (!el) return;
+    const clamped = Math.min(Math.max(0, index), TESTIMONIALS.length - 1);
+    setActiveReview(clamped);
+    el.scrollTo({ left: clamped * el.clientWidth, behavior: "smooth" });
+  };
 
   useEffect(() => {
     if (initialData?.searchableProducts?.length) {
@@ -269,7 +288,12 @@ export function Homepage({
               </h2>
             </div>
 
-            <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
+            <div
+              ref={reviewsTrackRef}
+              onScroll={handleReviewsScroll}
+              data-testid="testimonials-track"
+              className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mt-12 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:pb-0"
+            >
               {TESTIMONIALS.map((item, idx) => {
                 const accents = [
                   "bg-[#9A5337]",
@@ -284,7 +308,7 @@ export function Homepage({
                 return (
                   <blockquote
                     key={item.id}
-                    className={`reveal-card flex flex-col items-center justify-between rounded-2xl border bg-[#FAF7F2] px-7 py-8 text-center shadow-[0_8px_24px_rgba(34,24,14,0.05)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(34,24,14,0.1)] ${borders[idx % borders.length]}`}
+                    className={`reveal-card flex w-full shrink-0 snap-center flex-col items-center justify-between rounded-2xl border bg-[#FAF7F2] px-7 py-8 text-center shadow-[0_8px_24px_rgba(34,24,14,0.05)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(34,24,14,0.1)] md:w-auto md:shrink ${borders[idx % borders.length]}`}
                   >
                     <span
                       aria-hidden="true"
@@ -306,6 +330,48 @@ export function Homepage({
                 );
               })}
             </div>
+
+            {TESTIMONIALS.length > 1 && (
+              <div className="mt-5 flex items-center justify-center gap-4 md:hidden">
+                <button
+                  type="button"
+                  onClick={() => scrollToReview(activeReview - 1)}
+                  disabled={activeReview === 0}
+                  aria-label="Previous review"
+                  data-testid="testimonials-prev"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#22211E]/15 bg-[#FAF7F2] text-[#22211E] shadow-sm transition hover:border-[#9A5337] hover:text-[#9A5337] disabled:cursor-default disabled:opacity-35"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+
+                <div className="flex items-center gap-1.5">
+                  {TESTIMONIALS.map((item, idx) => (
+                    <button
+                      key={`review-dot-${item.id}`}
+                      type="button"
+                      onClick={() => scrollToReview(idx)}
+                      aria-label={`Show review ${idx + 1} of ${TESTIMONIALS.length}`}
+                      className={`h-2 rounded-full transition-all duration-300 ${
+                        idx === activeReview
+                          ? "w-5 bg-[#9A5337]"
+                          : "w-2 bg-[#22211E]/25"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => scrollToReview(activeReview + 1)}
+                  disabled={activeReview >= TESTIMONIALS.length - 1}
+                  aria-label="Next review"
+                  data-testid="testimonials-next"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#22211E]/15 bg-[#FAF7F2] text-[#22211E] shadow-sm transition hover:border-[#9A5337] hover:text-[#9A5337] disabled:cursor-default disabled:opacity-35"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            )}
           </div>
         </section>
       </main>
