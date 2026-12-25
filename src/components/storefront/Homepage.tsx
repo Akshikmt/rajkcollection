@@ -140,17 +140,17 @@ export function Homepage({
                   From everyday kurtis, straight and frock suits, Anarkalis, and sarees—both light drapes and heavy festive weaves—to blouses, corsets, night gowns, cardigans, innerwear essentials, socks, and beauty accessories, our curated collection brings together comfort, tradition, and effortless grace under one roof.
                 </p>
 
-                <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div className="flex flex-col justify-start rounded-2xl border border-[#9A5337]/22 bg-[#F9EFE9] p-5 shadow-[0_4px_14px_rgba(34,24,14,0.04)]">
-                    <div className="flex h-8 items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#9A5337]/12 text-[#9A5337]">
-                        <User className="h-4 w-4" />
+                <div className="mt-7 grid grid-cols-2 gap-2.5 sm:mt-8 sm:gap-4">
+                  <div className="flex flex-col justify-start rounded-xl border border-[#9A5337]/22 bg-[#F9EFE9] p-3.5 shadow-[0_4px_14px_rgba(34,24,14,0.04)] sm:rounded-2xl sm:p-5">
+                    <div className="flex h-6 items-center gap-1.5 sm:h-8 sm:gap-2.5">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#9A5337]/12 text-[#9A5337] sm:h-8 sm:w-8">
+                        <User className="h-3 w-3 sm:h-4 sm:w-4" />
                       </span>
-                      <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#9A5337]">
+                      <p className="text-[9px] font-medium uppercase tracking-[0.14em] text-[#9A5337] sm:text-[11px] sm:tracking-[0.2em]">
                         Owned By
                       </p>
                     </div>
-                    <h3 className="font-atelier mt-3.5 text-xl font-normal tracking-[0.015em] text-[#22211E]">
+                    <h3 className="font-atelier mt-2.5 text-[15px] font-normal tracking-[0.015em] text-[#22211E] sm:mt-3.5 sm:text-xl">
                       Karma Kumawat
                     </h3>
                   </div>
@@ -159,20 +159,20 @@ export function Homepage({
                     href={STORE_MAPS_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex flex-col justify-start rounded-2xl border border-[#881824]/22 bg-[#F7ECEE] p-5 shadow-[0_4px_14px_rgba(34,24,14,0.04)] transition-all duration-200 hover:border-[#881824]/45 hover:bg-[#F3E4E7]"
+                    className="group flex flex-col justify-start rounded-xl border border-[#881824]/22 bg-[#F7ECEE] p-3.5 shadow-[0_4px_14px_rgba(34,24,14,0.04)] transition-all duration-200 hover:border-[#881824]/45 hover:bg-[#F3E4E7] sm:rounded-2xl sm:p-5"
                   >
-                    <div className="flex h-8 items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#881824]/12 text-[#881824]">
-                          <MapPin className="h-4 w-4" />
+                    <div className="flex h-6 items-center justify-between gap-1 sm:h-8 sm:gap-2">
+                      <div className="flex items-center gap-1.5 sm:gap-2.5">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#881824]/12 text-[#881824] sm:h-8 sm:w-8">
+                          <MapPin className="h-3 w-3 sm:h-4 sm:w-4" />
                         </span>
-                        <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#881824]">
+                        <p className="text-[9px] font-medium uppercase tracking-[0.14em] text-[#881824] sm:text-[11px] sm:tracking-[0.2em]">
                           Location
                         </p>
                       </div>
-                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#881824]/70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#881824]" />
+                      <ExternalLink className="h-3 w-3 shrink-0 text-[#881824]/70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#881824] sm:h-3.5 sm:w-3.5" />
                     </div>
-                    <p className="mt-3.5 text-sm leading-relaxed text-[#22211E]">
+                    <p className="mt-2.5 text-[11px] leading-snug text-[#22211E] sm:mt-3.5 sm:text-sm sm:leading-relaxed">
                       {STORE_ADDRESS}
                     </p>
                   </a>
