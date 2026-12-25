@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowRight, GripHorizontal, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 
 const WHATSAPP_NUMBER_E164 = "918955328340";
 const WHATSAPP_DISPLAY_NUMBER = "+91 89553 28340";
 const DEFAULT_ORDER_MESSAGE =
   "Hello Raj K Collection! I would like to place an order.";
+const DRAG_THRESHOLD_PX = 10;
 
 function WhatsAppBrandIcon({ className = "h-7 w-7" }: { className?: string }) {
   return (
@@ -23,8 +24,10 @@ function WhatsAppBrandIcon({ className = "h-7 w-7" }: { className?: string }) {
 
 export function FloatingWhatsApp() {
   const widgetRef = useRef<HTMLDivElement | null>(null);
+  const justDraggedRef = useRef(false);
   const dragStateRef = useRef<{
     active: boolean;
+    pointerId: number | null;
     startPointerX: number;
     startPointerY: number;
     originLeft: number;
@@ -32,6 +35,7 @@ export function FloatingWhatsApp() {
     moved: boolean;
   }>({
     active: false,
+    pointerId: null,
     startPointerX: 0,
     startPointerY: 0,
     originLeft: 0,
@@ -75,9 +79,57 @@ export function FloatingWhatsApp() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [popupOpen]);
 
+  useEffect(() => {
+    const onPointerMove = (e: PointerEvent) => {
+      const ds = dragStateRef.current;
+      if (!ds.active) return;
+      if (ds.pointerId !== null && e.pointerId !== ds.pointerId) return;
+
+      const dx = e.clientX - ds.startPointerX;
+      const dy = e.clientY - ds.startPointerY;
+
+      if (!ds.moved && Math.hypot(dx, dy) > DRAG_THRESHOLD_PX) {
+        ds.moved = true;
+        setIsDragging(true);
+      }
+
+      if (ds.moved) {
+        setPosition(clampToViewport(ds.originLeft + dx, ds.originTop + dy));
+      }
+    };
+
+    const onPointerEnd = (e: PointerEvent) => {
+      const ds = dragStateRef.current;
+      if (!ds.active) return;
+      if (ds.pointerId !== null && e.pointerId !== ds.pointerId) return;
+
+      const wasMoved = ds.moved;
+      ds.active = false;
+      ds.pointerId = null;
+      ds.moved = false;
+      setIsDragging(false);
+
+      if (wasMoved) {
+        justDraggedRef.current = true;
+        window.setTimeout(() => {
+          justDraggedRef.current = false;
+        }, 120);
+      }
+    };
+
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerEnd);
+    window.addEventListener("pointercancel", onPointerEnd);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerEnd);
+      window.removeEventListener("pointercancel", onPointerEnd);
+    };
+  }, []);
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    // Allow dismissing the speech label without starting a drag
     if ((e.target as HTMLElement).closest("[data-dismiss-hint]")) return;
+    if (e.button !== 0 && e.pointerType === "mouse") return;
 
     const el = widgetRef.current;
     if (!el) return;
@@ -85,49 +137,19 @@ export function FloatingWhatsApp() {
 
     dragStateRef.current = {
       active: true,
+      pointerId: e.pointerId,
       startPointerX: e.clientX,
       startPointerY: e.clientY,
       originLeft: rect.left,
       originTop: rect.top,
       moved: false,
     };
-    el.setPointerCapture(e.pointerId);
-    setIsDragging(true);
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragStateRef.current.active) return;
-    const dx = e.clientX - dragStateRef.current.startPointerX;
-    const dy = e.clientY - dragStateRef.current.startPointerY;
-
-    if (!dragStateRef.current.moved && Math.hypot(dx, dy) > 5) {
-      dragStateRef.current.moved = true;
-    }
-
-    if (dragStateRef.current.moved) {
-      setPosition(
-        clampToViewport(
-          dragStateRef.current.originLeft + dx,
-          dragStateRef.current.originTop + dy
-        )
-      );
-    }
-  };
-
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragStateRef.current.active) return;
-    const wasMoved = dragStateRef.current.moved;
-    dragStateRef.current.active = false;
-    setIsDragging(false);
-
-    const el = widgetRef.current;
-    if (el && el.hasPointerCapture(e.pointerId)) {
-      el.releasePointerCapture(e.pointerId);
-    }
-
-    if (!wasMoved) {
-      setPopupOpen(true);
-    }
+  const handleActivate = (e: React.MouseEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest("[data-dismiss-hint]")) return;
+    if (justDraggedRef.current) return;
+    setPopupOpen(true);
   };
 
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER_E164}?text=${encodeURIComponent(
@@ -140,12 +162,10 @@ export function FloatingWhatsApp() {
       <div
         ref={widgetRef}
         onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        onClick={handleActivate}
         role="button"
         tabIndex={0}
-        aria-label="Order through WhatsApp (drag to move)"
+        aria-label="Order through WhatsApp"
         data-testid="floating-whatsapp-button"
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -158,13 +178,12 @@ export function FloatingWhatsApp() {
             ? { left: `${position.left}px`, top: `${position.top}px`, touchAction: "none" }
             : { right: "20px", bottom: "20px", touchAction: "none" }
         }
-        className={`fixed z-40 flex select-none items-center gap-2.5 ${
-          isDragging ? "cursor-grabbing scale-[1.03]" : "cursor-grab"
-        } transition-transform duration-150`}
+        className={`fixed z-40 flex select-none flex-col items-end gap-2 cursor-default transition-transform duration-150 ${
+          isDragging ? "scale-[1.03]" : ""
+        }`}
       >
         {showOrderHint && (
-          <div className="flex items-center gap-2 rounded-full border border-[#22211E]/12 bg-[#FAF7F2] py-2 pl-3.5 pr-2.5 text-xs font-medium text-[#22211E] shadow-[0_8px_22px_rgba(34,24,14,0.14)]">
-            <GripHorizontal className="h-3.5 w-3.5 text-[#8E6D5B]" aria-hidden="true" />
+          <div className="flex items-center gap-1.5 rounded-full border border-[#22211E]/12 bg-[#FAF7F2] py-1.5 pl-3 pr-2 text-xs font-medium text-[#22211E] shadow-[0_8px_22px_rgba(34,24,14,0.14)]">
             <span className="whitespace-nowrap">Message to order</span>
             <button
               type="button"
@@ -174,7 +193,7 @@ export function FloatingWhatsApp() {
                 setShowOrderHint(false);
               }}
               aria-label="Hide order hint"
-              className="ml-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[#8E6D5B] hover:bg-[#22211E]/10 hover:text-[#22211E]"
+              className="flex h-4 w-4 items-center justify-center rounded-full text-[#8E6D5B] hover:bg-[#22211E]/10 hover:text-[#22211E]"
             >
               <X className="h-3 w-3" />
             </button>
