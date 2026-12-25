@@ -77,6 +77,7 @@ function BudgetTicketPlaque({
   gradientFrom,
   gradientTo,
   testId,
+  className = "",
 }: {
   id: string;
   href: string;
@@ -85,6 +86,7 @@ function BudgetTicketPlaque({
   gradientFrom: string;
   gradientTo: string;
   testId: string;
+  className?: string;
 }) {
   const gradId = `budget-ticket-grad-${id}`;
 
@@ -92,7 +94,7 @@ function BudgetTicketPlaque({
     <Link
       href={href}
       data-testid={testId}
-      className="group relative flex h-[104px] w-full items-center justify-center px-6 py-4 text-center transition-transform duration-300 ease-out hover:-translate-y-1 sm:h-[112px]"
+      className={`group relative flex h-[78px] w-full items-center justify-center px-3 py-2 text-center transition-transform duration-300 ease-out hover:-translate-y-1 sm:h-[112px] sm:px-6 sm:py-4 ${className}`}
     >
       {/* Unique concave-cornered boutique ticket silhouette */}
       <svg
@@ -122,10 +124,10 @@ function BudgetTicketPlaque({
       </svg>
 
       <div className="relative z-10 flex flex-col items-center">
-        <span className="text-[9px] font-medium uppercase tracking-[0.26em] text-[#F5DEC0]/85 transition-colors duration-200 group-hover:text-[#FFF4E0]">
+        <span className="text-[7.5px] font-medium uppercase tracking-[0.18em] text-[#F5DEC0]/85 transition-colors duration-200 group-hover:text-[#FFF4E0] sm:text-[9px] sm:tracking-[0.26em]">
           {eyebrow}
         </span>
-        <span className="font-atelier mt-1.5 text-xl font-normal tracking-[0.04em] text-[#FAF7F2] sm:text-2xl">
+        <span className="font-atelier mt-0.5 text-base font-normal tracking-[0.03em] text-[#FAF7F2] sm:mt-1.5 sm:text-2xl sm:tracking-[0.04em]">
           {label}
         </span>
       </div>
@@ -187,31 +189,37 @@ export function CollectionsSection({
         />
       </div>
 
-      {/* Single-Row 3-Column Lifestyle Categories + Centered Show All Collections Button */}
-      <div className="mx-auto mt-10 max-w-6xl px-5 sm:mt-14 sm:px-10">
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-6 lg:gap-7">
-          {activeLifestyleCards.map((card) => (
-            <Link
-              key={card.title}
-              href={card.href}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-[#22211E]/10 bg-white shadow-[0_8px_24px_rgba(34,24,14,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#9A5337]/40 hover:shadow-[0_12px_28px_rgba(34,24,14,0.1)]"
-            >
-              <div className="aspect-video w-full overflow-hidden bg-[#F2ECE1]">
-                <img
-                  src={card.image}
-                  alt={card.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                />
-              </div>
-              <div className="flex items-center justify-center px-4 py-4 text-center sm:px-5">
-                <h3 className="font-atelier text-base tracking-[0.05em] text-[#22211E] transition-colors duration-200 group-hover:text-[#9A5337] sm:text-lg">
-                  {card.title}
-                </h3>
-              </div>
-            </Link>
-          ))}
+      {/* Lifestyle Categories (2+1 centered on mobile, 3-col row on sm+) + Centered Show All Collections Button */}
+      <div className="mx-auto mt-10 max-w-6xl px-4 sm:mt-14 sm:px-10">
+        <div className="grid grid-cols-4 gap-3 sm:grid-cols-3 sm:gap-6 lg:gap-7">
+          {activeLifestyleCards.map((card, idx) => {
+            const mobilePlacement =
+              activeLifestyleCards.length === 3 && idx === 2
+                ? "col-span-2 col-start-2 sm:col-span-1 sm:col-start-auto"
+                : "col-span-2 sm:col-span-1";
+            return (
+              <Link
+                key={card.title}
+                href={card.href}
+                className={`group flex flex-col overflow-hidden rounded-xl border border-[#22211E]/10 bg-white shadow-[0_8px_24px_rgba(34,24,14,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#9A5337]/40 hover:shadow-[0_12px_28px_rgba(34,24,14,0.1)] sm:rounded-2xl ${mobilePlacement}`}
+              >
+                <div className="aspect-video w-full overflow-hidden bg-[#F2ECE1]">
+                  <img
+                    src={card.image}
+                    alt={card.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="flex flex-1 items-center justify-center px-2 py-2.5 text-center sm:px-5 sm:py-4">
+                  <h3 className="font-atelier text-xs leading-tight tracking-[0.03em] text-[#22211E] transition-colors duration-200 group-hover:text-[#9A5337] sm:text-lg sm:tracking-[0.05em]">
+                    {card.title}
+                  </h3>
+                </div>
+              </Link>
+            );
+          })}
         </div>
 
         <div className="mt-8 flex justify-center sm:mt-10">
@@ -235,8 +243,8 @@ export function CollectionsSection({
             <span className="h-[1px] w-8 bg-[#9A5337]/50 sm:w-12" />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
-            {BUDGET_PRICE_SHAPES.map((tier) => (
+          <div className="grid grid-cols-4 gap-3 sm:grid-cols-3 sm:gap-6">
+            {BUDGET_PRICE_SHAPES.map((tier, idx) => (
               <BudgetTicketPlaque
                 key={tier.href}
                 id={tier.id}
@@ -246,6 +254,11 @@ export function CollectionsSection({
                 gradientFrom={tier.gradientFrom}
                 gradientTo={tier.gradientTo}
                 testId={tier.testId}
+                className={
+                  idx === 2
+                    ? "col-span-2 col-start-2 sm:col-span-1 sm:col-start-auto"
+                    : "col-span-2 sm:col-span-1"
+                }
               />
             ))}
           </div>
