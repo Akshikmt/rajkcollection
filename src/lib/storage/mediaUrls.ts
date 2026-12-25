@@ -46,7 +46,7 @@ export const STORAGE_URL_BY_LOCAL_PATH: Record<string, string> = {
 
   "/images/banners/raj-k-collection-prices.avif": `${STORAGE_BASE_URL}/banners/raj-k-collection-prices.avif`,
   "/images/banners/everyday-elegance-in-bloom.avif": `${STORAGE_BASE_URL}/banners/everyday-elegance-in-bloom.avif`,
-  "/images/banners/fashion-banner.avif": `${STORAGE_BASE_URL}/banners/fashion-banner.avif`,
+  "/images/banners/fashion-banner.avif": `${STORAGE_BASE_URL}/banners/fashion_banner.avif`,
   "/images/banners/Winter Looks, Warmer Vibes (1).avif": `${STORAGE_BASE_URL}/banners/winter-looks-warmer-vibes.avif`,
   "/images/banners/free-gift-offer.avif": `${STORAGE_BASE_URL}/banners/free-gift-offer.avif`,
 
