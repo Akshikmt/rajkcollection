@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { CollectionGarment } from "@/data/collections";
 
 interface ClothingItemProps {
@@ -34,10 +35,15 @@ export function ClothingItem({
   const dims = RACK_DIMENSIONS[sizeKey];
 
   return (
-    <button
-      type="button"
+    <Link
+      href={item.collectionHref}
+      prefetch
+      draggable={false}
       data-testid={`clothing-item-${item.id}`}
-      onClick={() => onSelect(item)}
+      onClick={(e) => {
+        e.preventDefault();
+        onSelect(item);
+      }}
       className="group relative flex shrink-0 cursor-pointer flex-col items-center focus:outline-none"
       aria-label={`View ${item.rackLabel ?? item.name} collection`}
     >
@@ -60,6 +66,6 @@ export function ClothingItem({
           {item.rackLabel}
         </span>
       )}
-    </button>
+    </Link>
   );
 }

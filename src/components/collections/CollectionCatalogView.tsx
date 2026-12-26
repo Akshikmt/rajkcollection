@@ -543,6 +543,9 @@ export function CollectionCatalogView({
                 <img
                   src={meta.bannerImage}
                   alt={meta.title}
+                  loading="eager"
+                  decoding="sync"
+                  fetchPriority="high"
                   className="h-[130px] w-auto object-contain object-bottom drop-shadow-[0_12px_22px_rgba(0,0,0,0.45)] sm:h-[170px] lg:h-[195px]"
                 />
               </div>
@@ -653,9 +656,10 @@ export function CollectionCatalogView({
                 data-testid="collection-product-grid"
                 className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3"
               >
-                {visibleProducts.map((product) => {
+                {visibleProducts.map((product, index) => {
                   const isTransparent = isTransparentCutout(product.image, product.isTransparent);
                   const isSaved = wishlistIds.includes(product.id);
+                  const isAboveFold = index < 6;
                   return (
                     <article key={product.id} className="group flex flex-col">
                       <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#F4EFE6]">
@@ -668,8 +672,9 @@ export function CollectionCatalogView({
                           <img
                             src={product.image}
                             alt={product.name}
-                            loading="lazy"
-                            decoding="async"
+                            loading={isAboveFold ? "eager" : "lazy"}
+                            decoding={isAboveFold ? "sync" : "async"}
+                            fetchPriority={index < 3 ? "high" : "auto"}
                             className={`h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03] ${
                               isTransparent ? "object-contain p-3" : "object-cover object-top"
                             }`}

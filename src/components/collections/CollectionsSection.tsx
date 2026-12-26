@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
@@ -151,6 +151,32 @@ export function CollectionsSection({
     lifestyleCards && lifestyleCards.length > 0
       ? lifestyleCards
       : DEFAULT_LIFESTYLE_CARDS;
+
+  // Warm Next.js router cache for rack, lifestyle & budget collection routes so clicks open instantly
+  useEffect(() => {
+    const routes = Array.from(
+      new Set([
+        ...activeRackGarments.map((g) => g.collectionHref),
+        ...activeLifestyleCards.map((c) => c.href),
+        "/collections/all",
+        ...BUDGET_PRICE_SHAPES.map((b) => b.href),
+      ])
+    );
+
+    const prefetchAll = () => {
+      for (const href of routes) {
+        router.prefetch(href);
+      }
+    };
+
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(prefetchAll, { timeout: 1200 });
+      return () => window.cancelIdleCallback(id);
+    }
+
+    const timer = globalThis.setTimeout(prefetchAll, 300);
+    return () => globalThis.clearTimeout(timer);
+  }, [activeRackGarments, activeLifestyleCards, router]);
 
   const handleSelectItem = (item: CollectionGarment) => {
     router.push(item.collectionHref);
