@@ -41,7 +41,7 @@ export function ClothingItem({
       className="group relative flex shrink-0 cursor-pointer flex-col items-center focus:outline-none"
       aria-label={`View ${item.rackLabel ?? item.name} collection`}
     >
-      {/* Pure transparent garment image hung directly on the rail line */}
+      {/* Pure transparent garment image hung directly on the rail line with soft showroom wall shadow */}
       <div className="relative flex origin-top items-start justify-center">
         <img
           src={item.image}
@@ -52,7 +52,7 @@ export function ClothingItem({
           decoding="sync"
           fetchPriority="high"
           draggable={false}
-          className={`w-auto max-w-none origin-top select-none object-contain object-top transition-transform duration-300 ease-out group-hover:scale-[1.045] ${RACK_SIZE_CLASSES[sizeKey]}`}
+          className={`w-auto max-w-none origin-top select-none object-contain object-top drop-shadow-[8px_16px_14px_rgba(40,24,14,0.19)] transition-[transform,filter] duration-300 ease-out group-hover:scale-[1.045] group-hover:drop-shadow-[10px_22px_18px_rgba(40,24,14,0.26)] ${RACK_SIZE_CLASSES[sizeKey]}`}
         />
       </div>
       {item.rackLabel && (
